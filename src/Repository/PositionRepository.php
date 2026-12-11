@@ -93,6 +93,32 @@ class PositionRepository extends AbstractRepository
     }
 
     /**
+     * How many people held a position in each of these organizations, by
+     * organization id: none held there, none listed.
+     *
+     * @param list<Organization> $organizations
+     *
+     * @return array<string, int>
+     */
+    public function countPeopleByOrganizations(array $organizations): array
+    {
+        if ([] === $organizations) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('position')
+            ->select('IDENTITY(position.organization) AS organizationId')
+            ->addSelect('COUNT(DISTINCT position.person) AS people')
+            ->where('position.organization IN (:organizations)')
+            ->setParameter('organizations', $organizations)
+            ->groupBy('position.organization')
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_column(array_map(static fn (array $row): array => [(string) $row['organizationId'], (int) $row['people']], $rows), 1, 0);
+    }
+
+    /**
      * Who held a position there, the earliest first.
      *
      * @return list<Position>
