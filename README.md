@@ -1,6 +1,6 @@
 # symfony-organization
 
-Version: 7.0.0
+Version: 8.0.0
 
 A directory of organizations and their legal identity for Symfony
 
