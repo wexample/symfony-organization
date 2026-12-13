@@ -132,4 +132,42 @@ class PositionRepository extends AbstractRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Who holds or held a position there, a page of them: those holding one
+     * now first, then the others by when they left, the latest first; each
+     * with their person.
+     *
+     * @return list<Position>
+     */
+    public function findLatestByOrganization(
+        Organization $organization,
+        int $limit,
+        int $offset = 0
+    ): array {
+        return $this->createQueryBuilder('position')
+            ->addSelect('person')
+            ->addSelect('CASE WHEN position.dateEnd IS NULL THEN 0 ELSE 1 END AS HIDDEN ended')
+            ->innerJoin('position.person', 'person')
+            ->where('position.organization = :organization')
+            ->setParameter('organization', $organization->getId(), UuidType::NAME)
+            ->orderBy('ended', 'ASC')
+            ->addOrderBy('position.dateEnd', 'DESC')
+            ->addOrderBy('position.dateStart', 'DESC')
+            ->addOrderBy('person.displayName', 'ASC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countByOrganization(Organization $organization): int
+    {
+        return (int) $this->createQueryBuilder('position')
+            ->select('COUNT(position.id)')
+            ->where('position.organization = :organization')
+            ->setParameter('organization', $organization->getId(), UuidType::NAME)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }
