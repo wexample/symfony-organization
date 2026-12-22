@@ -1,7 +1,7 @@
 {
   "name": "wexample/symfony-organization",
   "description": "A directory of organizations and their legal identity for Symfony",
-  "version": "8.0.3",
+  "version": "8.0.4",
   "type": "library",
   "license": "MIT",
   "autoload": {
@@ -28,7 +28,7 @@
     "wexample/symfony-geo": ">=10.0.0",
     "wexample/symfony-remote-vies": ">=4.0.0",
     "wexample/symfony-search": ">=13.0.0",
-    "wexample/symfony-user": ">=28.0.0",
+    "wexample/symfony-user": ">=29.0.0",
     "wexample/php-pseudocode": ">=3.1.0",
     "wexample/symfony-pseudocode": ">=4.0.2",
     "wexample/symfony-media": ">=9.0.0",
