@@ -32,8 +32,9 @@ class FrIdentityHelper
         }
 
         if (str_starts_with($siret, self::SIREN_LA_POSTE)) {
-            // La Poste: the sum of the digits is a multiple of 5.
-            return 0 === array_sum(str_split($siret)) % 5;
+            // La Poste: the sum of the digits is a multiple of 5, but for
+            // its head office (356 000 000 00048), which follows Luhn.
+            return static::luhn($siret) || 0 === array_sum(str_split($siret)) % 5;
         }
 
         return static::luhn($siret);
