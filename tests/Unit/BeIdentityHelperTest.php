@@ -18,4 +18,15 @@ class BeIdentityHelperTest extends TestCase
         $this->assertTrue(BeIdentityHelper::isValidVatNumber('BE 0123.456.749'));
         $this->assertSame('BE0123456749', BeIdentityHelper::toVatNumber('0123.456.749'));
     }
+
+    public function testALetterInTheNumberMakesItInvalid(): void
+    {
+        $this->assertFalse(BeIdentityHelper::isValidEnterpriseNumber('0123x456x749'));
+        $this->assertFalse(BeIdentityHelper::isValidEnterpriseNumber('AB0123456749'));
+        $this->assertFalse(BeIdentityHelper::isValidVatNumber('BEAB0123456749'));
+        // The prefix counts once.
+        $this->assertFalse(BeIdentityHelper::isValidVatNumber('BEBE0123456749'));
+        // Typed with its prefix and its separators, it stays a number.
+        $this->assertTrue(BeIdentityHelper::isValidEnterpriseNumber('be 0123-456.749'));
+    }
 }

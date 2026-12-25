@@ -19,6 +19,12 @@ class BeIdentityHelper
 
     public static function isValidEnterpriseNumber(string $number): bool
     {
+        // Its separators and the country prefix aside, a number is digits
+        // alone: dropped with the rest, a letter would leave a valid one.
+        if (! preg_match('/^(BE)?\d+$/', LegalIdentityHelper::normalize($number))) {
+            return false;
+        }
+
         $number = static::normalize($number);
 
         if (! preg_match('/^[01]\d{9}$/', $number)) {
@@ -47,6 +53,7 @@ class BeIdentityHelper
     {
         $vatNumber = LegalIdentityHelper::normalize($vatNumber);
 
-        return str_starts_with($vatNumber, 'BE') && static::isValidEnterpriseNumber(substr($vatNumber, 2));
+        // The prefix once, then the digits.
+        return 1 === preg_match('/^BE\d+$/', $vatNumber) && static::isValidEnterpriseNumber(substr($vatNumber, 2));
     }
 }
