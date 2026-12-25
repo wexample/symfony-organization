@@ -117,12 +117,15 @@ class Position extends AbstractEntity implements Stringable
     }
 
     /**
-     * Whether it was held on $date. An unknown start or end does not exclude it.
+     * Whether it was held on $date, its last day included whatever the hour
+     * asked. An unknown start or end does not exclude it.
      */
     public function isActiveAt(DateTimeInterface $date): bool
     {
-        return (null === $this->dateStart || $this->dateStart <= $date)
-            && (null === $this->dateEnd || $this->dateEnd >= $date);
+        $day = DateTimeImmutable::createFromInterface($date)->setTime(0, 0);
+
+        return (null === $this->dateStart || $this->dateStart <= $day)
+            && (null === $this->dateEnd || $this->dateEnd >= $day);
     }
 
     public function getExternalReference(): ?string

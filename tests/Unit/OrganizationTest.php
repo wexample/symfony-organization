@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyOrganization\Tests\Unit;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Wexample\SymfonyGeo\Entity\Address;
 use Wexample\SymfonyGeo\Entity\Country;
@@ -22,6 +23,18 @@ class OrganizationTest extends TestCase
         $this->assertFalse($organization->isIndividual());
         $this->assertFalse($organization->setVatNumber(null)->hasVatNumber());
         $this->assertNotNull($organization->getDateCreated());
+    }
+
+    public function testAnOrganizationStillExistsOnItsLastDayWhateverTheHour(): void
+    {
+        $organization = (new Organization())
+            ->setName('Gouvernement Borne')
+            ->setPeriod(new DateTimeImmutable('2022-05-16'), new DateTimeImmutable('2024-01-09'));
+
+        $this->assertTrue($organization->isActiveAt(new DateTimeImmutable('2024-01-09 10:00')));
+        $this->assertTrue($organization->isActiveAt(new DateTimeImmutable('2022-05-16 08:30')));
+        $this->assertFalse($organization->isActiveAt(new DateTimeImmutable('2024-01-10 00:00')));
+        $this->assertFalse($organization->isActiveAt(new DateTimeImmutable('2022-05-15 23:59')));
     }
 
     /**
